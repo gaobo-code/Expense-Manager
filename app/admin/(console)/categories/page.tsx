@@ -2,6 +2,7 @@ import { AdminCategoryCreateDialog } from "@/components/admin-category-create-di
 import { AdminCategoryDeleteButton } from "@/components/admin-category-delete-button";
 import { AdminCategoryEditDialog } from "@/components/admin-category-edit-dialog";
 import { AdminCategoryHeaders, AdminCategoryNameColumns } from "@/components/admin-category-name-columns";
+import { AdminCategoryToast } from "@/components/admin-category-toast";
 import { requireAdmin } from "@/lib/admin";
 import type { Category } from "@/lib/categories";
 import { FolderTree } from "lucide-react";
@@ -23,7 +24,7 @@ export default async function AdminCategoriesPage({ searchParams }: { searchPara
       <AdminCategoryCreateDialog roots={roots}/>
     </div>
 
-    {query.error ? <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">操作失败，请检查中英文名称后重试。</p> : null}
+    {query.error ? <AdminCategoryToast /> : null}
 
     <div className="-mx-3 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm sm:mx-0">
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4 sm:px-6"><div><h2 className="font-semibold">通用类别列表</h2><p className="mt-1 text-xs text-slate-500 sm:text-sm">按类别层级统一展示</p></div><span className="text-sm text-slate-500">共 {categories.length} 项</span></div>

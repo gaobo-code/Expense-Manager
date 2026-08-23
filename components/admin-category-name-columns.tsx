@@ -9,7 +9,7 @@ export function AdminCategoryHeaders() {
   const { language, t } = useAdminLanguage();
   const first = language === "en" ? t("englishName") : t("chineseName");
   const second = language === "en" ? t("chineseName") : t("englishName");
-  return <><span>{first}</span><span>{second}</span><span className="text-right">{language === "en" ? "Level" : "层级"}</span></>;
+  return <><span>{first}</span><span>{second}</span><span className="pl-5 text-center">{language === "en" ? "Level" : "层级"}</span></>;
 }
 
 export function AdminCategoryNameColumns({ category, root = false }: { category: CategoryNames; root?: boolean }) {

@@ -18,6 +18,7 @@ export function AdminNavigation() {
   const { language, setLanguage, t } = useAdminLanguage();
   const items = [{ href: "/admin/categories", label: t("categories"), icon: Tags }, { href: "/admin/notices", label: t("notices"), icon: BellRing }];
   const currentLabel = items.find((item) => isActive(pathname, item.href))?.label ?? t("console");
+  const mobileTitle = `${language === "zh" ? "管理后台" : t("console")} - ${currentLabel}`;
 
   return (
     <>
@@ -26,7 +27,7 @@ export function AdminNavigation() {
           <Link className="flex items-center gap-2 font-bold text-slate-950" href="/admin/categories">
             <span className="grid size-9 place-items-center rounded-xl bg-emerald-600 text-white"><ShieldCheck size={19} /></span>
             <span className="hidden md:inline">{t("console")}</span>
-            <span className="md:hidden">{currentLabel}</span>
+            <span className="md:hidden">{mobileTitle}</span>
           </Link>
 
           <nav aria-label={t("console")} className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex">

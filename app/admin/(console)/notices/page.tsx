@@ -1,6 +1,7 @@
 import { AdminNoticeCreateDialog } from "@/components/admin-notice-create-dialog";
 import { AdminNoticeActions } from "@/components/admin-notice-actions";
 import { AdminNoticeContent, AdminNoticeTitle } from "@/components/admin-notice-copy";
+import { AdminNoticeToast } from "@/components/admin-notice-toast";
 import { requireAdmin } from "@/lib/admin";
 import type { Notice } from "@/lib/notices";
 import { BellRing, ImageIcon } from "lucide-react";
@@ -12,7 +13,7 @@ export default async function AdminNoticesPage({ searchParams }: { searchParams:
   const [{ supabase, tokenHash }, query] = await Promise.all([requireAdmin(), searchParams]);
   const { data, error } = await supabase.rpc("admin_list_notices", { session_token_hash: tokenHash });
   const notices = (data ?? []) as Notice[];
-  const errorMessage = query.error === "image" ? "缩略图格式不支持或超过 2MB，请重新选择。" : query.error ? "操作失败，请检查输入内容后重试。" : null;
+  const toastKind = query.error === "image" ? "image-error" : query.error ? "error" : query.created ? "created" : query.updated ? "updated" : null;
 
   return <section className="space-y-5 sm:space-y-7">
     <div className="flex items-end justify-between gap-4">
@@ -20,9 +21,7 @@ export default async function AdminNoticesPage({ searchParams }: { searchParams:
       <AdminNoticeCreateDialog />
     </div>
 
-    {errorMessage ? <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage}</p> : null}
-    {query.created ? <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">提示已添加。</p> : null}
-    {query.updated ? <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">提示已修改。</p> : null}
+    {toastKind ? <AdminNoticeToast kind={toastKind} /> : null}
 
     <div className="-mx-3 rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:mx-0 sm:p-6">
       <div className="mb-5 flex items-center justify-between px-1 pt-2 sm:px-0 sm:pt-0"><div><h2 className="font-semibold">提示列表</h2><p className="mt-1 text-xs text-slate-500 sm:text-sm">按创建时间从新到旧排列</p></div><span className="text-sm text-slate-500">共 {notices.length} 项</span></div>
