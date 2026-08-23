@@ -19,7 +19,7 @@ alter table public.admin_accounts enable row level security;
 alter table public.admin_sessions enable row level security;
 
 insert into public.admin_accounts (username, password_hash)
-values ('Wangyu', extensions.crypt('753951', extensions.gen_salt('bf', 12)))
+values ('Admin', extensions.crypt('753951', extensions.gen_salt('bf', 12)))
 on conflict (username) do update set password_hash = excluded.password_hash;
 
 create or replace function public.verify_admin_session(session_token_hash text)
