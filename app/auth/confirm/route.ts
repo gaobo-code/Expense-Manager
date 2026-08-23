@@ -11,9 +11,7 @@ export async function GET(request: NextRequest) {
   const next =
     requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
       ? requestedPath
-      : type === "recovery"
-        ? "/auth/update-password"
-        : "/";
+      : "/";
 
   if (code) {
     const supabase = await createClient();
@@ -45,6 +43,6 @@ export async function GET(request: NextRequest) {
   }
 
   const errorUrl = new URL("/auth/error", request.url);
-  errorUrl.searchParams.set("error", "The password reset link is invalid or incomplete.");
+  errorUrl.searchParams.set("error", "The confirmation link is invalid or incomplete.");
   return NextResponse.redirect(errorUrl);
 }

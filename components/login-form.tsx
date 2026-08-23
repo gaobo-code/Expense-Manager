@@ -35,7 +35,6 @@ export function LoginForm({
     emailPlaceholder: "请输入邮箱地址",
     password: "密码",
     passwordPlaceholder: "请输入密码",
-    forgot: "忘记密码？",
     loading: "正在登录…",
     submit: "登录",
     noAccount: "还没有账户？",
@@ -50,7 +49,6 @@ export function LoginForm({
     emailPlaceholder: "Enter your email address",
     password: "Password",
     passwordPlaceholder: "Enter your password",
-    forgot: "Forgot password?",
     loading: "Signing in…",
     submit: "Sign in",
     noAccount: "New to Money Manager?",
@@ -157,15 +155,7 @@ export function LoginForm({
                 <div className="relative"><Mail className="absolute left-3 top-3 text-slate-400" size={18} /><Input autoComplete="off" className="h-11 rounded-xl bg-slate-50 pl-10 dark:bg-slate-950/60" id="email" name="email" type="email" inputMode="email" placeholder={text.emailPlaceholder} required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
               </div>
               <div className="grid gap-2">
-                <div className="flex items-center">
-                  <Label htmlFor="password">{text.password}</Label>
-                  <Link
-                    href="/auth/forgot-password"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    {text.forgot}
-                  </Link>
-                </div>
+                <Label htmlFor="password">{text.password}</Label>
                 <div className="relative"><LockKeyhole className="absolute left-3 top-3 text-slate-400" size={18} /><Input autoComplete="new-password" className="h-11 scroll-my-24 rounded-xl bg-slate-50 pl-10 dark:bg-slate-950/60" id="password" name="password" type="password" placeholder={text.passwordPlaceholder} required value={password} onBlur={() => stopPasswordViewportTracking.current()} onChange={(e) => setPassword(e.target.value)} onFocus={handlePasswordFocus} /></div>
               </div>
               {error && <p className="text-sm text-red-500">{error}</p>}

@@ -22,6 +22,7 @@ export function UserCategoryDialog({ category, roots = [], compact = false }: { 
   const selectedRoot = roots.find((root) => String(root.id) === parentId);
   const [state, formAction, pending] = useActionState(editing ? updateUserCategory : createUserCategory, { success: false });
   const formRef = useRef<HTMLFormElement>(null);
+  const wasPending = useRef(false);
 
   useEffect(() => {
     if (selectedRoot) setAmountEffect(selectedRoot.amount_effect);
@@ -35,10 +36,17 @@ export function UserCategoryDialog({ category, roots = [], compact = false }: { 
   }, [open]);
 
   useEffect(() => {
-    if (!state.success) return;
-    setOpen(false);
-    if (!editing) formRef.current?.reset();
-  }, [editing, state.success]);
+    if (pending) {
+      wasPending.current = true;
+      return;
+    }
+    if (!wasPending.current) return;
+    wasPending.current = false;
+    if (state.success) {
+      setOpen(false);
+      if (!editing) formRef.current?.reset();
+    }
+  }, [editing, pending, state]);
 
   return <>
     {editing ? (
