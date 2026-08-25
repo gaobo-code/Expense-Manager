@@ -56,11 +56,16 @@ export function SignUpForm({
     }
 
     try {
+      const siteUrl =
+        process.env.NEXT_PUBLIC_SITE_URL ??
+        (process.env.NODE_ENV === "production"
+          ? "https://llwsydgs.site"
+          : window.location.origin);
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/protected`,
+          emailRedirectTo: `${siteUrl.replace(/\/$/, "")}/protected`,
         },
       });
       if (error) throw error;
