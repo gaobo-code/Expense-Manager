@@ -24,6 +24,7 @@ export function LoginForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [passwordUpdated, setPasswordUpdated] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const stopPasswordViewportTracking = useRef<() => void>(() => {});
   const { language } = useLanguage();
@@ -94,7 +95,12 @@ export function LoginForm({
     }
   };
 
-  useEffect(() => () => stopPasswordViewportTracking.current(), []);
+  useEffect(() => {
+    setPasswordUpdated(
+      new URLSearchParams(window.location.search).get("password_updated") === "1",
+    );
+    return () => stopPasswordViewportTracking.current();
+  }, []);
 
   const handlePasswordFocus = (event: React.FocusEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -155,9 +161,22 @@ export function LoginForm({
                 <div className="relative"><Mail className="absolute left-3 top-3 text-slate-400" size={18} /><Input autoComplete="off" className="h-11 rounded-xl bg-slate-50 pl-10 dark:bg-slate-950/60" id="email" name="email" type="email" inputMode="email" placeholder={text.emailPlaceholder} required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="password">{text.password}</Label>
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="password">{text.password}</Label>
+                  <Link
+                    href="/auth/forgot-password"
+                    className="text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
+                  >
+                    {language === "zh" ? "忘记密码？" : "Forgot password?"}
+                  </Link>
+                </div>
                 <div className="relative"><LockKeyhole className="absolute left-3 top-3 text-slate-400" size={18} /><Input autoComplete="new-password" className="h-11 scroll-my-24 rounded-xl bg-slate-50 pl-10 dark:bg-slate-950/60" id="password" name="password" type="password" placeholder={text.passwordPlaceholder} required value={password} onBlur={() => stopPasswordViewportTracking.current()} onChange={(e) => setPassword(e.target.value)} onFocus={handlePasswordFocus} /></div>
               </div>
+              {passwordUpdated && (
+                <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200">
+                  {language === "zh" ? "密码已更新，请使用新密码登录。" : "Password updated. Sign in with your new password."}
+                </p>
+              )}
               {error && <p className="text-sm text-red-500">{error}</p>}
               <Button type="submit" className="h-11 w-full rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-700" disabled={isLoading}>
                 {isLoading ? text.loading : <>{text.submit}<ArrowRight /></>}

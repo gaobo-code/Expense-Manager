@@ -8,10 +8,15 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get("code");
   const type = searchParams.get("type") as EmailOtpType | null;
   const requestedPath = searchParams.get("next");
-  const next =
+  const safeRequestedPath =
     requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
       ? requestedPath
-      : "/";
+      : null;
+  // Recovery links must always finish on the password form. Some customized
+  // Supabase email templates omit the `next` query parameter.
+  const next = type === "recovery"
+    ? "/auth/update-password"
+    : (safeRequestedPath ?? "/");
 
   if (code) {
     const supabase = await createClient();
