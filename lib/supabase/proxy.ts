@@ -13,6 +13,21 @@ export async function updateSession(request: NextRequest) {
     return supabaseResponse;
   }
 
+  // Some customized recovery templates point token_hash links at the Site URL
+  // instead of the callback route. Route those links before the auth guard can
+  // turn them into a login redirect.
+  const recoveryType = request.nextUrl.searchParams.get("type");
+  const recoveryTokenHash = request.nextUrl.searchParams.get("token_hash");
+  if (
+    recoveryType === "recovery"
+    && recoveryTokenHash
+    && request.nextUrl.pathname !== "/auth/recovery"
+  ) {
+    const recoveryUrl = request.nextUrl.clone();
+    recoveryUrl.pathname = "/auth/recovery";
+    return NextResponse.redirect(recoveryUrl);
+  }
+
   // With Fluid compute, don't put this client in a global environment
   // variable. Always create a new one on each request.
   const supabase = createServerClient(
