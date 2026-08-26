@@ -36,6 +36,7 @@ export function TransactionDialog({ transaction, categories, customers, trigger 
 
   useEffect(() => { if (!open) return; const old = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = old; }; }, [open]);
   useEffect(() => { setLocalCategories(categories); }, [categories]);
+  useEffect(() => { setLocalCustomers(customers); }, [customers]);
   useEffect(() => {
     if (!state.success) return;
     setOpen(false);

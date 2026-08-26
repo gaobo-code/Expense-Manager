@@ -26,6 +26,7 @@ export async function createCustomer(_previousState: { success: boolean }, formD
   if (error?.code === "23505") redirect("/customers?error=duplicate");
   if (error) redirect("/customers?error=create");
   revalidatePath("/customers");
+  revalidatePath("/");
   return { success: true };
 }
 
@@ -50,6 +51,7 @@ export async function updateCustomer(_previousState: { success: boolean }, formD
   if (error?.code === "23505") redirect("/customers?error=duplicate");
   if (error || !data) redirect("/customers?error=update");
   revalidatePath("/customers");
+  revalidatePath("/");
   return { success: true };
 }
 
