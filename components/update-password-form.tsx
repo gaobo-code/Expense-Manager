@@ -18,6 +18,40 @@ export function UpdatePasswordForm() {
   const [isRecoveryReady, setIsRecoveryReady] = useState(false);
   const zh = language === "zh";
 
+  const getUpdateErrorMessage = (updateError: { code?: string; message: string; status?: number }) => {
+    const detail = `${updateError.code ?? ""} ${updateError.message}`.toLowerCase();
+
+    if (updateError.code === "same_password" || detail.includes("same password")) {
+      return zh
+        ? "新密码不能与当前密码相同，请换一个密码。"
+        : "Your new password must be different from your current password.";
+    }
+    if (updateError.code === "weak_password" || detail.includes("weak password")) {
+      return zh
+        ? "新密码未达到安全要求，请使用更长且包含不同类型字符的密码。"
+        : "This password does not meet the security requirements. Use a longer password with a mix of character types.";
+    }
+    if (updateError.status === 429 || detail.includes("rate limit")) {
+      return zh
+        ? "尝试次数过多，请稍后再试。"
+        : "Too many attempts. Please wait a moment and try again.";
+    }
+    if (
+      detail.includes("session")
+      || detail.includes("jwt")
+      || detail.includes("refresh token")
+      || detail.includes("expired")
+    ) {
+      return zh
+        ? "重置链接无效或已过期，请重新申请。"
+        : "This reset link is invalid or expired. Please request a new one.";
+    }
+
+    return zh
+      ? `无法更新密码（${updateError.code ?? updateError.message}），请稍后重试。`
+      : `Unable to update the password (${updateError.code ?? updateError.message}). Please try again.`;
+  };
+
   useEffect(() => {
     const supabase = createRecoveryClient();
     void supabase.auth.getSession().then(({ data, error: sessionError }) => {
@@ -52,9 +86,29 @@ export function UpdatePasswordForm() {
     }
     setIsLoading(true);
     const supabase = createRecoveryClient();
+
+    // Validate the access token with Auth instead of trusting only the locally
+    // persisted session before attempting a security-sensitive update.
+    const { error: userError } = await supabase.auth.getUser();
+    if (userError) {
+      console.error("Password recovery user validation failed", {
+        code: userError.code,
+        message: userError.message,
+        status: userError.status,
+      });
+      setError(getUpdateErrorMessage(userError));
+      setIsLoading(false);
+      return;
+    }
+
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) {
-      setError(zh ? "重置链接无效或已过期，请重新申请。" : "This reset link is invalid or expired. Please request a new one.");
+      console.error("Password update failed", {
+        code: updateError.code,
+        message: updateError.message,
+        status: updateError.status,
+      });
+      setError(getUpdateErrorMessage(updateError));
       setIsLoading(false);
       return;
     }
