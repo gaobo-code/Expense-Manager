@@ -8,9 +8,13 @@ import { ImagePlus, Plus, X } from "lucide-react";
 import Image from "next/image";
 import { useActionState, useEffect, useRef, useState } from "react";
 
+const acceptedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+const maxThumbnailSize = 2 * 1024 * 1024;
+
 export function AdminNoticeCreateDialog() {
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
+  const [thumbnailError, setThumbnailError] = useState(false);
   const [state, formAction, pending] = useActionState(createNotice, { success: false });
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -31,10 +35,18 @@ export function AdminNoticeCreateDialog() {
 
   function close() {
     setOpen(false);
+    setThumbnailError(false);
     setPreview((current) => { if (current) URL.revokeObjectURL(current); return null; });
   }
 
   function selectThumbnail(file?: File) {
+    if (file && (file.size > maxThumbnailSize || !acceptedImageTypes.has(file.type))) {
+      if (inputRef.current) inputRef.current.value = "";
+      setThumbnailError(true);
+      setPreview((current) => { if (current) URL.revokeObjectURL(current); return null; });
+      return;
+    }
+    setThumbnailError(false);
     setPreview((current) => { if (current) URL.revokeObjectURL(current); return file ? URL.createObjectURL(file) : null; });
   }
 
@@ -59,6 +71,7 @@ export function AdminNoticeCreateDialog() {
             <button type="button" onClick={() => inputRef.current?.click()} className="relative grid aspect-[16/7] w-full place-items-center overflow-hidden rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 text-slate-500 transition hover:border-emerald-300 hover:bg-emerald-50/50">
               {preview ? <Image src={preview} alt="缩略图预览" fill unoptimized className="object-cover" /> : <span className="flex flex-col items-center gap-2 text-sm"><ImagePlus size={28}/><span>点击选择图片</span><span className="text-xs text-slate-400">JPG、PNG、WebP 或 GIF，最大 2MB</span></span>}
             </button>
+            {thumbnailError ? <p role="alert" className="text-sm text-red-600">缩略图格式不支持或超过 2MB，请重新选择。</p> : null}
           </div>
           <div className="flex gap-3 pt-1"><Button type="button" variant="outline" disabled={pending} onClick={close} className="h-11 flex-1 rounded-xl">取消</Button><Button type="submit" disabled={pending} className="h-11 flex-[1.5] rounded-xl bg-emerald-600 hover:bg-emerald-700">确认添加</Button></div>
         </form>
