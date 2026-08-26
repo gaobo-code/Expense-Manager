@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createClient } from "@/lib/supabase/client";
+import { createRecoveryClient } from "@/lib/supabase/recovery-client";
 
 export function ForgotPasswordForm() {
   const { language } = useLanguage();
@@ -55,9 +55,11 @@ export function ForgotPasswordForm() {
     setError(null);
     setIsLoading(true);
 
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin).replace(/\/$/, "");
-    const { error: resetError } = await createClient().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${siteUrl}/auth/recovery`,
+    // Keep the redirect on the origin that initiated recovery. Besides avoiding
+    // preview/production hostname mismatches, the implicit recovery flow does
+    // not depend on a PKCE verifier stored in the requesting browser.
+    const { error: resetError } = await createRecoveryClient().auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/auth/update-password`,
     });
 
     if (resetError) {

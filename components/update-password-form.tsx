@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createClient } from "@/lib/supabase/client";
+import { createRecoveryClient } from "@/lib/supabase/recovery-client";
 
 export function UpdatePasswordForm() {
   const { language } = useLanguage();
@@ -19,7 +19,7 @@ export function UpdatePasswordForm() {
   const zh = language === "zh";
 
   useEffect(() => {
-    const supabase = createClient();
+    const supabase = createRecoveryClient();
     void supabase.auth.getSession().then(({ data, error: sessionError }) => {
       if (sessionError) {
         console.error("Password recovery session failed", {
@@ -51,7 +51,7 @@ export function UpdatePasswordForm() {
       return;
     }
     setIsLoading(true);
-    const supabase = createClient();
+    const supabase = createRecoveryClient();
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) {
       setError(zh ? "重置链接无效或已过期，请重新申请。" : "This reset link is invalid or expired. Please request a new one.");
