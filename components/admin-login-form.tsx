@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/components/language-provider";
 import { Languages, LockKeyhole, ShieldCheck, UserRound } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 const initialState: AdminLoginState = {};
 
@@ -15,6 +15,15 @@ export function AdminLoginForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const { language, setLanguage } = useLanguage();
+
+  useEffect(() => {
+    if (state.success) {
+      // A document navigation starts a fresh request after the Set-Cookie
+      // response has been committed, so the admin layout sees the new session.
+      window.location.replace("/admin");
+    }
+  }, [state.success]);
+
   const text = language === "zh" ? {
     eyebrow: "安全访问",
     title: "管理员登录",

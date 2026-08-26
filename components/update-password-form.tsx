@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createRecoveryClient } from "@/lib/supabase/recovery-client";
+import { createClient } from "@/lib/supabase/client";
 
 export function UpdatePasswordForm() {
   const { language } = useLanguage();
@@ -19,16 +19,8 @@ export function UpdatePasswordForm() {
   const zh = language === "zh";
 
   useEffect(() => {
-    const usesPkceCode = new URLSearchParams(window.location.search).has("code");
-    if (usesPkceCode) {
-      setError(language === "zh"
-        ? "这封邮件仍使用旧的 PKCE 链接，请返回找回密码页面重新发送一封新邮件。"
-        : "This email still uses the old PKCE link. Return to password recovery and request a new email.");
-      return;
-    }
-
-    const supabase = createRecoveryClient();
-    void supabase.auth.initialize().then(async ({ error: sessionError }) => {
+    const supabase = createClient();
+    void supabase.auth.getSession().then(({ data, error: sessionError }) => {
       if (sessionError) {
         console.error("Password recovery session failed", {
           code: sessionError.code,
@@ -41,7 +33,6 @@ export function UpdatePasswordForm() {
         return;
       }
 
-      const { data } = await supabase.auth.getSession();
       if (!data.session) {
         setError(language === "zh"
           ? "邮件中没有有效的恢复会话，请返回找回密码页面重新发送。"
@@ -60,7 +51,7 @@ export function UpdatePasswordForm() {
       return;
     }
     setIsLoading(true);
-    const supabase = createRecoveryClient();
+    const supabase = createClient();
     const { error: updateError } = await supabase.auth.updateUser({ password });
     if (updateError) {
       setError(zh ? "重置链接无效或已过期，请重新申请。" : "This reset link is invalid or expired. Please request a new one.");

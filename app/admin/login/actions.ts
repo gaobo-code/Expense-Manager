@@ -4,9 +4,11 @@ import { ADMIN_COOKIE, hashAdminToken } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 
-export type AdminLoginState = { error?: "required" | "invalid" };
+export type AdminLoginState = {
+  error?: "required" | "invalid";
+  success?: boolean;
+};
 
 export async function adminLogin(
   _state: AdminLoginState,
@@ -28,5 +30,8 @@ export async function adminLogin(
 
   (await cookies()).set(ADMIN_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 8 });
 
-  redirect("/admin");
+  // Let the action response finish setting the cookie before navigating. A
+  // redirect rendered in this same request can still see the pre-login cookie
+  // snapshot, which causes some mobile browsers to bounce back to this page.
+  return { success: true };
 }

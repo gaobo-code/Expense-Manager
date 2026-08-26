@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createRecoveryClient } from "@/lib/supabase/recovery-client";
+import { createClient } from "@/lib/supabase/client";
 
 export function ForgotPasswordForm() {
   const { language } = useLanguage();
@@ -56,8 +56,8 @@ export function ForgotPasswordForm() {
     setIsLoading(true);
 
     const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? window.location.origin).replace(/\/$/, "");
-    const { error: resetError } = await createRecoveryClient().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${siteUrl}/auth/update-password`,
+    const { error: resetError } = await createClient().auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${siteUrl}/auth/recovery`,
     });
 
     if (resetError) {
