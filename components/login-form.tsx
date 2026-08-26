@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { createClient } from "@/lib/supabase/client";
+import { login, type LoginState } from "@/app/auth/login/actions";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -15,17 +15,19 @@ import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/components/language-provider";
 import { ArrowRight, LockKeyhole, Mail } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+
+const initialLoginState: LoginState = { error: null };
 
 export function LoginForm({
   className,
+  requestedPath = "",
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: React.ComponentPropsWithoutRef<"div"> & { requestedPath?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
   const [passwordUpdated, setPasswordUpdated] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [state, formAction, isLoading] = useActionState(login, initialLoginState);
   const stopPasswordViewportTracking = useRef<() => void>(() => {});
   const { language } = useLanguage();
   const text = language === "zh" ? {
@@ -57,44 +59,6 @@ export function LoginForm({
     invalidCredentials: "Invalid login credentials",
     fallbackError: "Something went wrong. Please try again.",
   };
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const supabase = createClient();
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (error) throw error;
-
-      const requestedPath = new URLSearchParams(window.location.search).get(
-        "next",
-      );
-      const destination =
-        requestedPath?.startsWith("/") && !requestedPath.startsWith("//")
-          ? requestedPath
-          : "/";
-
-      // Use a full navigation so the freshly written Supabase auth cookies are
-      // included before Proxy checks the destination request.
-      window.location.assign(destination);
-    } catch (error: unknown) {
-      const authError = error as { code?: string; message?: string };
-      const hasInvalidCredentials =
-        authError.code === "invalid_credentials" ||
-        authError.message === "Invalid login credentials";
-
-      setError(
-        hasInvalidCredentials ? text.invalidCredentials : text.fallbackError,
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
     setPasswordUpdated(
       new URLSearchParams(window.location.search).get("password_updated") === "1",
@@ -154,7 +118,8 @@ export function LoginForm({
           <CardDescription className="leading-6">{text.description}</CardDescription>
         </CardHeader>
         <CardContent className="px-6 pb-7 sm:px-8 sm:pb-8">
-          <form autoComplete="off" onSubmit={handleLogin}>
+          <form autoComplete="off" action={formAction}>
+            <input type="hidden" name="next" value={requestedPath} />
             <div className="flex flex-col gap-6">
               <div className="grid gap-2">
                 <Label htmlFor="email">{text.email}</Label>
@@ -177,7 +142,7 @@ export function LoginForm({
                   {language === "zh" ? "密码已更新，请使用新密码登录。" : "Password updated. Sign in with your new password."}
                 </p>
               )}
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {state.error && <p className="text-sm text-red-500">{state.error === "invalid_credentials" ? text.invalidCredentials : text.fallbackError}</p>}
               <Button type="submit" className="h-11 w-full rounded-xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 hover:bg-emerald-700" disabled={isLoading}>
                 {isLoading ? text.loading : <>{text.submit}<ArrowRight /></>}
               </Button>

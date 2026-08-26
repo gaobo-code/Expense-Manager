@@ -1,10 +1,18 @@
 import { LoginForm } from "@/components/login-form";
 import { AuthShell } from "@/components/auth-shell";
 
-export default function Page() {
+export const instant = false;
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
+
   return (
     <AuthShell>
-      <LoginForm />
+      <LoginForm requestedPath={next ?? ""} />
     </AuthShell>
   );
 }
