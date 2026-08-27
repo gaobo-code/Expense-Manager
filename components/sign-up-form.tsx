@@ -59,7 +59,7 @@ export function SignUpForm({
       const siteUrl =
         process.env.NEXT_PUBLIC_SITE_URL ??
         (process.env.NODE_ENV === "production"
-          ? "https://llwsydgs.site"
+          ? "https://moneymanager.top"
           : window.location.origin);
       const { error } = await supabase.auth.signUp({
         email,
