@@ -35,5 +35,8 @@ export async function login(
     };
   }
 
-  redirect(destination);
+  // Finish authentication through a separate request before rendering an
+  // RLS-protected page. This prevents the first App Router navigation from
+  // reusing route data produced before the new session cookie was available.
+  redirect(`/auth/complete?next=${encodeURIComponent(destination)}`);
 }
