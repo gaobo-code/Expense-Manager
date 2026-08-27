@@ -65,7 +65,7 @@ export function SignUpForm({
         email,
         password,
         options: {
-          emailRedirectTo: `${siteUrl.replace(/\/$/, "")}/protected`,
+          emailRedirectTo: `${siteUrl.replace(/\/$/, "")}/`,
         },
       });
       if (error) throw error;
